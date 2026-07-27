@@ -28,7 +28,7 @@ To set up the project, clone it locally, and change into the project directory.
 
 [source,bash]
 ----
-git clone ... passwordless-authentication-go
+git clone git@github.com:twilio-samples/twilio-verify-passwordless-authentication-go.git passwordless-authentication-go
 cd passwordless-authentication-go
 ----
 
