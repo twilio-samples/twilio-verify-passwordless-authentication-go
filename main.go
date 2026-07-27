@@ -113,7 +113,7 @@ func (app *Application) sendOtpCode(w http.ResponseWriter, r *http.Request) {
 
 	_, err = app.twilioRestClient.VerifyV2.CreateVerification(app.verifyServiceSid, params)
 	if err != nil {
-		log.Printf("Failed to send OTP: %v", err)
+		log.Printf("Failed to send OTP: %v\n", err)
 		http.Error(w, "Failed to send OTP", http.StatusInternalServerError)
 		return
 	}
@@ -121,14 +121,16 @@ func (app *Application) sendOtpCode(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/verify", http.StatusSeeOther)
 }
 
-// Handles requests to verify the user's OTP code
-func (app *Application) verifyOTP(w http.ResponseWriter, r *http.Request) {
+// Checks whether the provided OTP code is valid or not
+func (app *Application) verifyOtpCode(w http.ResponseWriter, r *http.Request) {
 	session, _ := store.Get(r, "session-name")
 	phoneNumber := "+" + session.Values["phone"].(string)
 
 	err := r.ParseForm()
 	if err != nil {
-		log.Fatal(err)
+		log.Printf("Unable to retrieve form data, because %v\n", err)
+		http.Error(w, "An OTP code was not supplied", http.StatusBadRequest)
+		return
 	}
 
 	code := r.Form.Get("code")
@@ -144,7 +146,7 @@ func (app *Application) verifyOTP(w http.ResponseWriter, r *http.Request) {
 
 	resp, err := app.twilioRestClient.VerifyV2.CreateVerificationCheck(app.verifyServiceSid, params)
 	if err != nil {
-		log.Printf("Verification failed: %v", err)
+		log.Printf("Verification failed: %v\n", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
