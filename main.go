@@ -32,10 +32,16 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
+
+	// Render the "Sign In" form
 	mux.HandleFunc("GET /", app.showSignInForm)
+	// Process the "Sign In" form
+	mux.HandleFunc("POST /", app.sendOtpCode)
+
+	// Render the "Verify OTP code" form
 	mux.HandleFunc("GET /verify", app.showVerifyOtpForm)
-	mux.HandleFunc("POST /send-otp", app.sendOTP)
-	mux.HandleFunc("POST /verify-otp", app.verifyOTP)
+	// Process the "Verify OTP code" form
+	mux.HandleFunc("POST /verify", app.verifyOtpCode)
 
 	log.Println("Server starting on :8080")
 	if err := http.ListenAndServe(":8080", mux); err != nil {
@@ -43,6 +49,7 @@ func main() {
 	}
 }
 
+// This struct provides/stores the application's state
 type Application struct {
 	twilioRestClient *twilio.RestClient
 	verifyServiceSid string
@@ -83,8 +90,9 @@ func (app *Application) showVerifyOtpForm(w http.ResponseWriter, r *http.Request
 	}
 }
 
-// Handles requests to send an OTP code to the user
-func (app *Application) sendOTP(w http.ResponseWriter, r *http.Request) {
+// Handles requests to send an OTP code to the user, then redirects the user to
+// the "Verify OTP code" form
+func (app *Application) sendOtpCode(w http.ResponseWriter, r *http.Request) {
 	err := r.ParseForm()
 	if err != nil {
 		log.Fatal(err)
